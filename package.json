@@ -1,0 +1,65 @@
+{
+  "name": "@dyapple/dsh-mnemon-cleanup",
+  "version": "0.1.0-alpha.1",
+  "description": "每天在固定时间清理超过保留期的 dsh-mnemon 会话及其子智能体，并清掉会话文件、投影缓存和失效的归档记录。",
+  "type": "module",
+  "main": "index.js",
+  "icon": "./icon.svg",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "mnemon",
+    "cleanup",
+    "session",
+    "subagent",
+    "scheduler"
+  ],
+  "license": "MIT",
+  "author": "Nianchen Deng <dengnianchen@msn.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dengnianchen/dsh-mnemon-cleanup.git"
+  },
+  "homepage": "https://github.com/dengnianchen/dsh-mnemon-cleanup#readme",
+  "bugs": {
+    "url": "https://github.com/dengnianchen/dsh-mnemon-cleanup/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check": "node --check index.js && node --check client.js && node --check lib/config.js && node --check lib/engine.js && node -e \"import('./index.js')\"",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
+    }
+  }
+}
