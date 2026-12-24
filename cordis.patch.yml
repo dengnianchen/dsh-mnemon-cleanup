@@ -1,0 +1,18 @@
+# @dyapple/dsh-mnemon-cleanup — profile patch layer.
+#
+# One loader row. The Host half owns the daily timer and the safe deletion
+# path; the Client half registers Settings → Mnemon 清理.
+#
+# No `config` is shipped: defaults live in index.js and Settings writes its own
+# config file under <DSH_HOME>/storages/dsh-mnemon-cleanup/config.json. A
+# profile row may still pin any of these keys (stored Settings values win):
+#   enabled: true
+#   time: "04:00"              # local wall-clock HH:MM
+#   timezone: ""              # "" = host local time zone, else IANA name
+#   retentionDays: 1          # minimum 1 hour, maximum 365 days
+#   minAgeMinutes: 10         # skip sessions touched within this guard
+#   cleanStaleArchiveEntries: true
+#   catchUp: true             # run once on startup if a scheduled slot was missed
+- insert:
+    - id: mnemon-cleanup
+      name: '@dyapple/dsh-mnemon-cleanup'
