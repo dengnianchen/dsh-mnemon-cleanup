@@ -34,8 +34,9 @@ test('client hides only missing Mnemon children from subagent catalogs', async (
   const snapshot = {
     ids: [EXISTING, NORMAL_SUBAGENT],
     byId: {
-      [EXISTING]: { id: EXISTING },
-      [NORMAL_SUBAGENT]: { id: NORMAL_SUBAGENT },
+      [EXISTING]: { id: EXISTING, updatedAt: 1798000000000 },
+      [NORMAL_SUBAGENT]: { id: NORMAL_SUBAGENT, updatedAt: 1798000000000 },
+      [MISSING_REVIEW]: { id: MISSING_REVIEW, updatedAt: 0, origin: 'subagent' },
     },
     projectionsBySession: {
       parent: {
