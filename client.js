@@ -16,6 +16,37 @@ window.__ModuleLoader__.load({
     const CONFIG_ROUTE = '/api/dsh-mnemon-cleanup/config'
     const RUN_ROUTE = '/api/dsh-mnemon-cleanup/run'
     const POLL_MS = 30_000
+    const MNEMON_SESSION_ID_RE = /^mnemon-(?:task|run|review-owner|review)-v\d+-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/u
+
+    /**
+     * DSH keeps a durable subagent/catalog fact in the parent Session. Deleting
+     * a child does not remove that fact, so the parent's cached catalog can
+     * still list a child whose session directory is gone (clicking it shows
+     * "subagent is unavailable"). Hide only missing Mnemon child ids here; all
+     * existing children, external subagents and non-Mnemon entries stay.
+     */
+    function filterMissingMnemonChildren(snapshot) {
+      if (snapshot === null || typeof snapshot !== 'object') return snapshot
+      const byId = snapshot.byId
+      const projections = snapshot.projectionsBySession
+      if (byId === null || typeof byId !== 'object' || projections === null || typeof projections !== 'object') return snapshot
+      let nextProjections = null
+      for (const [parentId, projection] of Object.entries(projections)) {
+        const catalog = projection?.values?.subagentCatalog
+        if (!Array.isArray(catalog)) continue
+        const kept = catalog.filter((entry) => {
+          const id = entry?.id
+          return typeof id !== 'string' || !MNEMON_SESSION_ID_RE.test(id) || Object.prototype.hasOwnProperty.call(byId, id)
+        })
+        if (kept.length === catalog.length) continue
+        if (nextProjections === null) nextProjections = { ...projections }
+        nextProjections[parentId] = {
+          ...projection,
+          values: { ...projection.values, subagentCatalog: kept },
+        }
+      }
+      return nextProjections === null ? snapshot : { ...snapshot, projectionsBySession: nextProjections }
+    }
 
     const CSS = `
 .mnc-page{box-sizing:border-box;width:100%;height:100%;overflow:auto;padding:28px 32px 48px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font:inherit}
@@ -454,6 +485,26 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots'],
       apply(ctx) {
+        ctx.inject(['sessions'], (scope) => {
+          scope.effect(() => {
+            const store = scope.sessions?.list
+            if (!store || typeof store.getSnapshot !== 'function') return
+            const original = store.getSnapshot
+            let lastSource
+            let lastFiltered
+            const wrapped = function () {
+              const snapshot = original.call(this)
+              if (snapshot === lastSource) return lastFiltered
+              lastSource = snapshot
+              lastFiltered = filterMissingMnemonChildren(snapshot)
+              return lastFiltered
+            }
+            store.getSnapshot = wrapped
+            return () => {
+              if (store.getSnapshot === wrapped) store.getSnapshot = original
+            }
+          }, 'mnemon-cleanup: hide missing Mnemon subagents')
+        })
         ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
           name: 'settings.section',
           id: PANEL_ID,
