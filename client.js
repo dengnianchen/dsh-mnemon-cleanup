@@ -36,7 +36,13 @@ window.__ModuleLoader__.load({
         if (!Array.isArray(catalog)) continue
         const kept = catalog.filter((entry) => {
           const id = entry?.id
-          return typeof id !== 'string' || !MNEMON_SESSION_ID_RE.test(id) || Object.prototype.hasOwnProperty.call(byId, id)
+          if (typeof id !== 'string' || !MNEMON_SESSION_ID_RE.test(id)) return true
+          // The client synthesizes a byId row for every catalog child with
+          // updatedAt: 0 when the server has no Session summary for it. That
+          // is exactly the ghost case; real sessions always carry createdAt
+          // as a positive updatedAt.
+          const summary = byId[id]
+          return summary !== undefined && summary !== null && Number(summary.updatedAt) > 0
         })
         if (kept.length === catalog.length) continue
         if (nextProjections === null) nextProjections = { ...projections }

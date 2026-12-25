@@ -16,13 +16,13 @@
 从 GitHub tag 安装：
 
 ```text
-github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.3
+github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.4
 ```
 
 或者让 Agent 调用：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.3
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.4
 ```
 
 装完刷新页面，在「设置 → Mnemon 清理」里确认执行时刻和开关。
@@ -56,7 +56,7 @@ plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-clean
 
 DSH 把「父会话有哪些子智能体」作为 `subagent/catalog` 事件永久记在**父会话**里。插件删除子会话目录后，父会话里的这条目录记录不会被 DSH 删除，于是环境面板仍会列出该子智能体，点开时得到 `subagent is unavailable (subagent/not-found)`。
 
-本插件会在客户端隐藏这类幽灵条目：只过滤「ID 是 Mnemon 会话且对应会话已经不存在」的目录项，不影响仍在世的子智能体、普通子智能体和 external 任务。父会话自身的日志不会被改写。
+本插件会在客户端隐藏这类幽灵条目：只过滤「ID 是 Mnemon 会话，且客户端没有对应 Session 摘要（只有从目录合成、`updatedAt: 0` 的占位记录）」的目录项，不影响仍在世的子智能体、普通子智能体和 external 任务。父会话自身的日志不会被改写。
 
 ## 设置页面
 
@@ -86,6 +86,7 @@ DSH 把「父会话有哪些子智能体」作为 `subagent/catalog` 事件永�
 
 ## 变更
 
+- `0.1.0-alpha.4` — 修复幽灵子智能体过滤未生效：客户端会为目录里每个子会话合成 `byId` 占位（`updatedAt: 0`），改为按「没有真实 Session 摘要」判断，而不是只看 `byId` 是否存在。
 - `0.1.0-alpha.3` — 隐藏父会话子智能体目录中已不存在的 Mnemon 子会话条目；这些幽灵条目是 DSH 保留 `subagent/catalog` 事件而删除子会话后留下的，点击会报 `subagent is unavailable`。
 - `0.1.0-alpha.2` — 预演完成提示同时显示失效归档记录数量，避免「0 个会话」掩盖可清理的归档记录。
 - `0.1.0-alpha.1` — 首个版本：每日定时清理 Mnemon 会话树、失效归档记录和投影缓存；设置页支持配置、预演与立即清理。
