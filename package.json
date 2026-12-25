@@ -1,6 +1,6 @@
 {
   "name": "@dyapple/dsh-mnemon-cleanup",
-  "version": "0.1.0-alpha.1",
+  "version": "0.1.0-alpha.2",
   "description": "每天在固定时间清理超过保留期的 dsh-mnemon 会话及其子智能体，并清掉会话文件、投影缓存和失效的归档记录。",
   "type": "module",
   "main": "index.js",
