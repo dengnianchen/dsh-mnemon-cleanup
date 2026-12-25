@@ -263,7 +263,12 @@ window.__ModuleLoader__.load({
           }))
           if (dryRun) {
             setPreview(body)
-            setNotice(`预演完成：将删除 ${body.plan?.summary?.sessions ?? 0} 个会话`)
+            const sessionCount = body.plan?.summary?.sessions ?? 0
+            const staleCount = body.plan?.summary?.staleArchiveIds ?? 0
+            const parts = []
+            if (sessionCount > 0) parts.push(`将删除 ${sessionCount} 个会话`)
+            if (staleCount > 0) parts.push(`将移除 ${staleCount} 条失效归档记录`)
+            setNotice(parts.length > 0 ? `预演完成：${parts.join('，')}` : '预演完成：没有需要清理的内容')
           } else {
             setPreview(null)
             setRunResult(body.result ?? null)

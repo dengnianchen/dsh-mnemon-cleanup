@@ -16,13 +16,13 @@
 从 GitHub tag 安装：
 
 ```text
-github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.1
+github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.2
 ```
 
 或者让 Agent 调用：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.1
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.2
 ```
 
 装完刷新页面，在「设置 → Mnemon 清理」里确认执行时刻和开关。
@@ -80,6 +80,7 @@ plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-clean
 
 ## 变更
 
+- `0.1.0-alpha.2` — 预演完成提示同时显示失效归档记录数量，避免「0 个会话」掩盖可清理的归档记录。
 - `0.1.0-alpha.1` — 首个版本：每日定时清理 Mnemon 会话树、失效归档记录和投影缓存；设置页支持配置、预演与立即清理。
 
 ## 开发
