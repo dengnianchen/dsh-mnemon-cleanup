@@ -12,6 +12,7 @@ window.__ModuleLoader__.load({
     const h = React.createElement
 
     const PANEL_ID = 'mnemon-cleanup'
+    const PACKAGE_NAME = '@dyapple/dsh-mnemon-cleanup'
     const STATE_ROUTE = '/api/dsh-mnemon-cleanup/state'
     const CONFIG_ROUTE = '/api/dsh-mnemon-cleanup/config'
     const RUN_ROUTE = '/api/dsh-mnemon-cleanup/run'
@@ -488,6 +489,16 @@ window.__ModuleLoader__.load({
       )
     }
 
+    /** Render the cleanup page only on this bundle's own Plugins detail page. */
+    function PluginSettingsEntry(props) {
+      const subject = props?.subject
+      if (subject === null || typeof subject !== 'object' || subject.kind !== 'bundle' ||
+          subject.pkg === null || typeof subject.pkg !== 'object' || subject.pkg.name !== PACKAGE_NAME) {
+        return null
+      }
+      return h(SettingsPanel, props)
+    }
+
     return {
       inject: ['slots'],
       apply(ctx) {
@@ -511,17 +522,11 @@ window.__ModuleLoader__.load({
             }
           }, 'mnemon-cleanup: hide missing Mnemon subagents')
         })
-        ctx.effect(() => ctx.slots.inject('settings.section', () => ctx.slots.register({
-          name: 'settings.section',
+        ctx.effect(() => ctx.slots.inject('plugins.bundle.settings', () => ctx.slots.register({
+          name: 'plugins.bundle.settings',
           id: PANEL_ID,
           order: 95,
-          label: 'Mnemon 清理',
-        }, SettingsPanel)), 'mnemon-cleanup: settings page')
-        ctx.effect(() => ctx.slots.inject('settings.section.icon', () => ctx.slots.register({
-          name: 'settings.section.icon',
-          id: PANEL_ID,
-          order: 95,
-        }, SettingsIcon)), 'mnemon-cleanup: settings icon')
+        }, PluginSettingsEntry)), 'mnemon-cleanup: plugin settings page')
       },
     }
   },
