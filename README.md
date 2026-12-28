@@ -9,23 +9,25 @@
 - 会话处于运行中、仍有写入句柄、被置顶或最近被写过时跳过；
 - 物理删除会话目录，同时清理投影缓存、工作区成员关系和归档集合；
 - 顺带移除归档集合里已经不存在对应会话文件的 Mnemon 幽灵记录；
-- 在「设置 → Mnemon 清理」里可以改执行时刻、保留天数和开关，也可以先预演再立即清理。
+- 在「插件 → Mnemon 清理（@dyapple/dsh-mnemon-cleanup）→ 设置」里可以改执行时刻、保留天数和开关，也可以先预演再立即清理。
+
+> DSH 0.4 起设置页迁移到插件面板：打开「插件 → Mnemon 清理 → 设置」。要求 DSH `>=0.4.0-rc.1 <0.5.0-0`。
 
 ## 安装
 
 从 GitHub tag 安装：
 
 ```text
-github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.4
+github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.5
 ```
 
 或者让 Agent 调用：
 
 ```text
-plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.4
+plugin_manager action=install_bundle target=github:dengnianchen/dsh-mnemon-cleanup#v0.1.0-alpha.5
 ```
 
-装完刷新页面，在「设置 → Mnemon 清理」里确认执行时刻和开关。
+装完刷新页面，在「插件 → Mnemon 清理（@dyapple/dsh-mnemon-cleanup）→ 设置」里确认执行时刻和开关。
 
 ## 默认行为
 
@@ -82,9 +84,11 @@ DSH 把「父会话有哪些子智能体」作为 `subagent/catalog` 事件永�
 | 删除 | 校验路径后 `rm -rf` 会话目录，再清理投影缓存、工作区成员关系和归档集合 |
 | 活跃检测 | `ctx.agents.get`、`ctx.sessions.get`、持久化写入句柄和文件 mtime 四层保护 |
 | 状态持久化 | `storages/dsh-mnemon-cleanup/state.json`，记录上次完成的计划时刻，支持重启补跑 |
-| 设置页 | `settings.section` 槽位，Host 同源 JSON 接口 |
+| 设置页 | `plugins.bundle.settings` 槽位，Host 同源 JSON 接口 |
 
 ## 变更
+
+- `0.1.0-alpha.5` — 设置页迁移到插件面板「Mnemon 清理 → 设置」页签（`plugins.bundle.settings`，移除 `settings.section` 与图标）；要求 DSH `>=0.4.0-rc.1`。
 
 - `0.1.0-alpha.4` — 修复幽灵子智能体过滤未生效：客户端会为目录里每个子会话合成 `byId` 占位（`updatedAt: 0`），改为按「没有真实 Session 摘要」判断，而不是只看 `byId` 是否存在。
 - `0.1.0-alpha.3` — 隐藏父会话子智能体目录中已不存在的 Mnemon 子会话条目；这些幽灵条目是 DSH 保留 `subagent/catalog` 事件而删除子会话后留下的，点击会报 `subagent is unavailable`。
